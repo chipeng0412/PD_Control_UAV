@@ -1,52 +1,46 @@
-# 四旋翼无人机 MATLAB/Simulink 仿真说明
--------------------------------------
+# Quadrotor Closed-Loop PD Control Simulation (MATLAB / Simulink)
 
-### 本项目为基于 MATLAB/Simulink 的四旋翼无人机非线性控制系统仿真。
+A 3D position and attitude closed-loop control simulation for an X-configuration quadrotor UAV built in **MATLAB / Simulink**, covering $SE(3)$ coordinate transformations, rotor thrust/torque allocation (`motorMixer`), translational & rotational dynamics, and 3D attitude animation.
 
-# 运行步骤如下：
+- **Detailed Modeling & Derivation Notes**: [chipeng0412.github.io/projects/quadrotor](https://chipeng0412.github.io/projects/quadrotor/)
+- **Personal Website**: [chipeng0412.github.io](https://chipeng0412.github.io)
 
-1. 请确保以下文件位于同一目录下：
+![3D Quadrotor Closed-Loop Simulation Animation](assets/drone_animation.gif)
 
-   - PD_UAV.slx
-   - uav.m
+---
 
-2. 首先打开 MATLAB。
+## 1. System Overview
 
-3. 在 MATLAB 当前工作目录中进入本项目文件夹。
+Because all four rotors generate thrust along the body $z_u$-axis, a quadrotor cannot produce horizontal thrust directly—it tilts its total thrust vector through Roll and Pitch attitude changes to accelerate horizontally in the World Frame $\{W\}$. This simulation uses a cascaded **outer-loop position + inner-loop attitude PD control** structure:
 
-4. 双击打开：
+![Cascade Closed-Loop Control Structure](assets/fig1-1-cascade-loop.png)
 
-   s_uav.slx
+- **Coordinate Transformation Subsystem**: Converts body Roll-Pitch-Yaw (RPY) angles (via equivalent $Z\text{-}Y\text{-}X$ Euler rotations) into the rotation matrix ${}^{w}_{u}R$ and homogeneous transformation ${}^{w}_{u}T$.
+- **Motor Mixing (`motorMixer`)**: Allocates total thrust command $T_{\text{cmd}}$ and three-axis attitude commands $(R_{\text{cmd}}, P_{\text{cmd}}, Y_{\text{cmd}})$ across the four rotors ($M_{fl}, M_{fr}, M_{bl}, M_{br}$).
+- **Translational & Rotational Dynamics**: Integrates world-frame translational equations $m\ddot{p} = {}^{w}_{u}R [0, 0, F_u]^T - [0, 0, mg]^T$ alongside small-angle rotational dynamics to feed real-time position and attitude back into the controller.
 
-*且在 Simulink 上方設定栏點建模， 進入模型設置，出現窗口后點左側的數据导入/导出，把其單一仿真*
-*取消，把格式选項改成數據集，timeseries*
+![Full Simulink Closed-Loop Diagram](assets/fig3-1-full-closed-loop.png)
 
-![alt text](image-1.png)
+![Z-Axis Step Position Response](assets/fig4-2-2-z-response.png)
 
-5. 运行 Simulink 模型。
+---
 
-6. Simulink 仿真结束后，再运行：
+## 2. How to Run
 
-   uav.m
+### Requirements
+- MATLAB with **Simulink** and **Robotics System Toolbox**
 
-7. 运行完成后，将显示：
+### Steps
+1. Place `PD_UAV.slx` and `uav.m` in the same working directory and open that folder in MATLAB.
+2. Open `PD_UAV.slx`. In Simulink (**Modeling → Model Settings → Data Import/Export**), uncheck *Single simulation output* and set the output format to **`Dataset` (`timeseries`)**:
 
-   - 四旋翼无人机三维运动动画
-   - z 轴高度响应曲线
+   ![Simulink Data Export Configuration](image-1.png)
 
-## 注意事项：
--------------------------------------
+3. Run the Simulink model `PD_UAV.slx`.
+4. After the simulation finishes, run `uav.m` in MATLAB to render the 3D quadrotor frame animation and plot the position step response.
 
-1. 若文件不在同一目录下，MATLAB 可能无法正确读取仿真数据。
+---
 
-2. 请确保 MATLAB 已安装：
+## License
 
-   - Simulink
-   - Robotics System Toolbox
-
-3. 若动画运行较慢，可适当减少仿真步数或增大 pause 时间。
-
-作者：chipeng0412
--------------------------------------
-
-本项目用于课程设计与无人机控制系统学习研究。
+MIT License · [Zhipeng Huang](https://chipeng0412.github.io)
